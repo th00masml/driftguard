@@ -13,10 +13,10 @@ Multi-step agents tend to fail on small early mistakes. A wrong number at step 2
 No LLM-as-a-judge is used anywhere: correctness is an exact / tolerance match against a precomputed answer.
 
 <p align="center">
-  <img src="docs/propagation.svg" width="100%" alt="Error propagation drawn as a Japanese horror scene. A curse (a numeric_shift injected at tool call 2 of task budget-01) spreads like black hair through every later step in baseline_react, and the final answer is 9665.00 instead of 12140.00. In verified_state a talisman seals the bad observation, the agent re-fetches it and answers 12140.00.">
+  <img src="docs/propagation.svg" width="100%" alt="Animated pixel-art manga panels. In three lanes (baseline_react, goal_anchoring, verified_state) a data packet hops across tool calls T1 to T5 towards the answer. At T3 lightning injects a numeric_shift and the packet turns red. In baseline_react the corruption spreads through T4 and T5 and the answer is wrong. In goal_anchoring the checkpoint after T4 notices it, the packet goes back to T3, is re-fetched clean and reaches a correct answer one step late. In verified_state a seal stamps T3 immediately, the observation is re-fetched in place and the answer is correct.">
 </p>
 
-<sub>One real episode on `budget-01`: `total_cost` of the `handover` phase is shifted from 16500 to 18975 at t=2. Without safeguards the error rides through every later step into the answer; the verifier rejects the observation (`INVARIANT_VIOLATION`), the agent re-fetches it one call later and the answer is correct. Numbers come from the mock agent, so they show the mechanism, not a model's behaviour.</sub>
+<sub>The whole loop in one picture: a fault injected at tool call t=3, then what each mode does with it. Timing follows the harness (goal_anchoring checks every k=2 calls, verified_state rejects the observation as soon as it arrives). It illustrates the mechanism; how often a real model actually catches the fault is what the benchmark measures.</sub>
 
 ## Tasks
 
