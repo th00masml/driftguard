@@ -54,13 +54,13 @@ No LLM-as-a-judge is used anywhere: correctness is an exact / tolerance match ag
 
 | stop on the map | module | job |
 |---|---|---|
-| TASKS | `benchmarks/tasks.jsonl`, `schemas.py` | 30 tasks with gold paths, constraints and the simulated world |
-| RUNNER | `runner.py` | ReAct loop over a JSON action protocol; counts tool calls as steps, writes the trace |
-| AGENT | `llm.py` | OpenAI-compatible client (Ollama by default) or the scripted mock |
-| TOOLS | `tools.py` | deterministic tools reading the task's world, fact store, reference solver |
-| INJECT | `inject.py` | one-shot fault on call `t`, seeded by SHA-256 of `(seed, task_id, step, type)` |
-| VERIFY | `verifiers.py` | schema, cross-field invariants, ranges, z3 precedence; no model in the loop |
-| RESULTS / METRICS / REPORT | `results/*.jsonl`, `metrics.py`, `report.py` | episode records, paired metrics, Markdown table and `docs/report.png` |
+| TASKS | `benchmarks/tasks.jsonl`, `src/driftguard/schemas.py` | 30 tasks with gold paths, constraints and the simulated world |
+| RUNNER | `src/driftguard/runner.py` | ReAct loop over a JSON action protocol; counts tool calls as steps, writes the trace |
+| AGENT | `src/driftguard/llm.py` | OpenAI-compatible client (Ollama by default) or the scripted mock |
+| TOOLS | `src/driftguard/tools.py` | deterministic tools reading the task's world, fact store, reference solver |
+| INJECT | `src/driftguard/inject.py` | one-shot fault on call `t`, seeded by SHA-256 of `(seed, task_id, step, type)` |
+| VERIFY | `src/driftguard/verifiers.py` | schema, cross-field invariants, ranges, z3 precedence; no model in the loop |
+| RESULTS / METRICS / REPORT | `results/*.jsonl`, `src/driftguard/metrics.py`, `src/driftguard/report.py` | episode records, paired metrics, Markdown table and `docs/report.png` |
 
 <p align="center">
 <picture>

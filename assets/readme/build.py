@@ -816,11 +816,12 @@ def icon(rows: list[str]) -> str:
 def main() -> None:
     scenes = {"hero": hero, "modes": modes, "flow": flow,
               "divider-signal": divider_signal, "divider-track": divider_track}
-    for name, fn in scenes.items():
-        for theme, pal in PALETTES.items():
-            (OUT / f"{name}-{theme}.svg").write_text(fn(pal), encoding="utf-8")
-    for name, rows in ICONS.items():
-        (OUT / f"icon-{name}.svg").write_text(icon(rows), encoding="utf-8")
+    # render everything first, so a failing scene leaves the previous set untouched
+    files = {f"{name}-{theme}.svg": fn(pal)
+             for name, fn in scenes.items() for theme, pal in PALETTES.items()}
+    files.update({f"icon-{name}.svg": icon(rows) for name, rows in ICONS.items()})
+    for fname, text in files.items():
+        (OUT / fname).write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
