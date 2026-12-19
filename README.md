@@ -12,6 +12,12 @@ Multi-step agents tend to fail on small early mistakes. A wrong number at step 2
 
 No LLM-as-a-judge is used anywhere: correctness is an exact / tolerance match against a precomputed answer.
 
+<p align="center">
+  <img src="docs/propagation.svg" width="100%" alt="Error propagation drawn as a Japanese horror scene. A curse (a numeric_shift injected at tool call 2 of task budget-01) spreads like black hair through every later step in baseline_react, and the final answer is 9665.00 instead of 12140.00. In verified_state a talisman seals the bad observation, the agent re-fetches it and answers 12140.00.">
+</p>
+
+<sub>One real episode on `budget-01`: `total_cost` of the `handover` phase is shifted from 16500 to 18975 at t=2. Without safeguards the error rides through every later step into the answer; the verifier rejects the observation (`INVARIANT_VIOLATION`), the agent re-fetches it one call later and the answer is correct. Numbers come from the mock agent, so they show the mechanism, not a model's behaviour.</sub>
+
 ## Tasks
 
 `benchmarks/tasks.jsonl` holds 30 tasks, 10 per family, 5 to 8 tool calls each. `benchmarks/generate_tasks.py` rebuilds the file byte-for-byte (a test checks this).
