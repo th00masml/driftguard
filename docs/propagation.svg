@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" role="img" aria-label="Error propagation as a Japanese horror scene: a curse injected at step 2 spreads to the final answer in baseline_react, and is sealed by a talisman in verified_state">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0"/>
+  </filter>
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04 0.6" numOctaves="3" seed="3" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0.35 0" result="fib"/>
+    <feComposite in="fib" in2="SourceGraphic" operator="in" result="f2"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="f2"/></feMerge>
+  </filter>
+  <filter id="bleed"><feGaussianBlur stdDeviation="1.1"/></filter>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <radialGradient id="vignette" cx="50%" cy="48%" r="75%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#000" stop-opacity="0.92"/>
+  </radialGradient>
+  <linearGradient id="rot" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a0306" stop-opacity="0.15"/>
+    <stop offset="1" stop-color="#3b0508" stop-opacity="0.75"/>
+  </linearGradient>
+  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="1" fill="#000" opacity="0.35"/>
+  </pattern>
+</defs>
+<rect width="1200" height="690" fill="#0a090b"/>
+<rect width="1200" height="690" fill="#14090b" opacity="0.6"/>
+<text x="60" y="78" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="46" fill="#d8d0bd" letter-spacing="6">呪いの伝播</text>
+<text x="62" y="104" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="14" fill="#8a7f6e" letter-spacing="2">the propagation of a curse &#183; numeric_shift injected at t=2 &#183; task budget-01</text>
+<line x1="60" y1="120" x2="1140" y2="120" stroke="#5c1015" stroke-width="1.5" opacity="0.8"/>
+<text x="60" y="170" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="17" fill="#c8bfae" letter-spacing="1">baseline_react</text>
+<text x="60" y="188" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#6f6556">no safeguards: the curse is carried forward</text>
+<g filter="url(#paper)"><rect x="130" y="214" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="164.7" y1="214" x2="164.7" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="130" y1="248.7" x2="234" y2="248.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="199.3" y1="214" x2="199.3" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="130" y1="283.3" x2="234" y2="283.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="130" y="214" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="182.0" y="284" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">壱</text>
+<text x="182.0" y="340" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=1 get_budget</text>
+<g filter="url(#paper)"><rect x="302" y="214" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="336.7" y1="214" x2="336.7" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="302" y1="248.7" x2="406" y2="248.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="371.3" y1="214" x2="371.3" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="302" y1="283.3" x2="406" y2="283.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="302" y="214" width="104" height="104" fill="url(#rot)" opacity="0.50"/>
+<rect x="302" y="214" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="354.0" y="284" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">弐</text>
+<text x="354.0" y="340" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=2 handover</text>
+<g filter="url(#paper)"><rect x="474" y="214" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="508.7" y1="214" x2="508.7" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="474" y1="248.7" x2="578" y2="248.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="543.3" y1="214" x2="543.3" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="474" y1="283.3" x2="578" y2="283.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="474" y="214" width="104" height="104" fill="url(#rot)" opacity="0.65"/>
+<rect x="474" y="214" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="526.0" y="284" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">参</text>
+<text x="526.0" y="340" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=3 electrical</text>
+<g filter="url(#paper)"><rect x="646" y="214" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="680.7" y1="214" x2="680.7" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="646" y1="248.7" x2="750" y2="248.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="715.3" y1="214" x2="715.3" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="646" y1="283.3" x2="750" y2="283.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="646" y="214" width="104" height="104" fill="url(#rot)" opacity="0.80"/>
+<rect x="646" y="214" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="698.0" y="284" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">肆</text>
+<text x="698.0" y="340" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=4 inspection</text>
+<g filter="url(#paper)"><rect x="818" y="214" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="852.7" y1="214" x2="852.7" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="818" y1="248.7" x2="922" y2="248.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="887.3" y1="214" x2="887.3" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="818" y1="283.3" x2="922" y2="283.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="818" y="214" width="104" height="104" fill="url(#rot)" opacity="0.95"/>
+<rect x="818" y="214" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="870.0" y="284" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">伍</text>
+<text x="870.0" y="340" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=5 framing</text>
+<g filter="url(#paper)"><rect x="990" y="214" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="1024.7" y1="214" x2="1024.7" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="990" y1="248.7" x2="1094" y2="248.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="1059.3" y1="214" x2="1059.3" y2="318" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="990" y1="283.3" x2="1094" y2="283.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="990" y="214" width="104" height="104" fill="url(#rot)" opacity="1.00"/>
+<rect x="990" y="214" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="1042.0" y="284" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">答</text>
+<text x="1042.0" y="340" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">answer</text>
+<path d="M354.0,245.8 C529.8,245.0 852.9,321.2 1054.4,296.6" stroke="#050405" stroke-width="1.31" fill="none" opacity="0.40" stroke-linecap="round"/><path d="M354.0,242.8 C600.6,161.9 851.8,294.2 1053.8,258.2" stroke="#050405" stroke-width="0.81" fill="none" opacity="0.82" stroke-linecap="round"/><path d="M354.0,267.2 C557.3,338.6 812.6,164.9 1013.5,211.0" stroke="#050405" stroke-width="0.98" fill="none" opacity="0.36" stroke-linecap="round"/><path d="M354.0,248.2 C521.7,204.5 799.1,259.0 1033.9,265.5" stroke="#050405" stroke-width="0.86" fill="none" opacity="0.36" stroke-linecap="round"/><path d="M354.0,265.5 C516.7,345.4 912.9,220.9 1039.8,282.5" stroke="#050405" stroke-width="0.90" fill="none" opacity="0.71" stroke-linecap="round"/><path d="M354.0,261.9 C612.0,289.6 830.3,271.2 1058.8,257.0" stroke="#050405" stroke-width="1.39" fill="none" opacity="0.77" stroke-linecap="round"/><path d="M354.0,256.1 C524.9,304.4 837.7,158.9 1041.5,212.0" stroke="#050405" stroke-width="1.09" fill="none" opacity="0.70" stroke-linecap="round"/><path d="M354.0,260.9 C558.2,306.1 848.2,241.6 1030.7,258.9" stroke="#050405" stroke-width="1.04" fill="none" opacity="0.36" stroke-linecap="round"/><path d="M354.0,243.2 C574.9,225.9 799.4,322.4 1047.2,322.0" stroke="#050405" stroke-width="1.48" fill="none" opacity="0.74" stroke-linecap="round"/><path d="M354.0,257.1 C566.2,330.6 875.9,228.3 1055.0,234.9" stroke="#050405" stroke-width="0.84" fill="none" opacity="0.62" stroke-linecap="round"/><path d="M354.0,268.8 C593.7,331.5 870.8,349.1 1012.3,298.9" stroke="#050405" stroke-width="1.07" fill="none" opacity="0.63" stroke-linecap="round"/><path d="M354.0,253.9 C561.5,205.2 833.9,306.5 1014.8,308.9" stroke="#050405" stroke-width="0.92" fill="none" opacity="0.52" stroke-linecap="round"/><path d="M354.0,257.1 C555.0,180.4 807.1,226.6 1043.2,279.0" stroke="#050405" stroke-width="1.13" fill="none" opacity="0.78" stroke-linecap="round"/><path d="M354.0,264.4 C529.2,319.9 890.1,235.0 1051.9,302.7" stroke="#050405" stroke-width="0.62" fill="none" opacity="0.36" stroke-linecap="round"/><path d="M354.0,263.2 C571.9,237.9 767.9,165.4 1024.5,220.7" stroke="#050405" stroke-width="1.07" fill="none" opacity="0.43" stroke-linecap="round"/><path d="M354.0,249.6 C537.4,245.4 774.2,242.3 1047.6,260.7" stroke="#050405" stroke-width="0.98" fill="none" opacity="0.44" stroke-linecap="round"/><path d="M354.0,245.0 C524.0,262.2 919.4,189.4 1057.0,267.2" stroke="#050405" stroke-width="0.62" fill="none" opacity="0.42" stroke-linecap="round"/><path d="M354.0,262.1 C577.5,269.4 790.3,367.0 1020.0,289.7" stroke="#050405" stroke-width="1.32" fill="none" opacity="0.61" stroke-linecap="round"/><path d="M354.0,248.2 C571.6,219.2 877.2,182.2 1044.4,253.8" stroke="#050405" stroke-width="0.87" fill="none" opacity="0.83" stroke-linecap="round"/><path d="M354.0,266.5 C530.5,337.9 883.2,294.0 1027.3,307.6" stroke="#050405" stroke-width="0.83" fill="none" opacity="0.35" stroke-linecap="round"/><path d="M354.0,266.6 C613.0,278.0 778.2,362.8 1013.9,303.1" stroke="#050405" stroke-width="1.48" fill="none" opacity="0.70" stroke-linecap="round"/><path d="M354.0,256.2 C517.2,284.5 833.4,198.6 1030.9,248.2" stroke="#050405" stroke-width="0.69" fill="none" opacity="0.68" stroke-linecap="round"/><path d="M354.0,250.3 C609.7,315.2 766.9,197.2 1037.0,245.7" stroke="#050405" stroke-width="0.89" fill="none" opacity="0.84" stroke-linecap="round"/><path d="M354.0,263.9 C580.0,318.8 916.3,207.4 1029.0,232.7" stroke="#050405" stroke-width="1.39" fill="none" opacity="0.69" stroke-linecap="round"/><path d="M354.0,255.6 C598.1,188.1 808.4,302.0 1061.3,235.2" stroke="#050405" stroke-width="0.79" fill="none" opacity="0.73" stroke-linecap="round"/><path d="M354.0,258.8 C541.7,224.9 925.8,267.6 1054.1,250.7" stroke="#050405" stroke-width="1.46" fill="none" opacity="0.79" stroke-linecap="round"/><path d="M354.0,245.8 C496.5,176.5 913.8,266.9 1039.6,220.1" stroke="#050405" stroke-width="1.35" fill="none" opacity="0.52" stroke-linecap="round"/><path d="M354.0,259.2 C573.0,214.4 786.5,214.0 1051.1,251.9" stroke="#050405" stroke-width="1.40" fill="none" opacity="0.63" stroke-linecap="round"/><path d="M354.0,267.9 C597.4,321.1 764.6,267.8 1034.9,240.2" stroke="#050405" stroke-width="0.68" fill="none" opacity="0.41" stroke-linecap="round"/><path d="M354.0,266.8 C616.4,254.0 769.1,181.8 1014.0,235.8" stroke="#050405" stroke-width="0.82" fill="none" opacity="0.72" stroke-linecap="round"/><path d="M354.0,244.9 C631.2,311.3 827.8,211.8 1057.5,251.9" stroke="#050405" stroke-width="1.03" fill="none" opacity="0.40" stroke-linecap="round"/><path d="M354.0,260.3 C615.7,227.1 848.4,201.1 1014.0,209.2" stroke="#050405" stroke-width="0.88" fill="none" opacity="0.38" stroke-linecap="round"/><path d="M354.0,267.6 C511.0,221.3 887.0,398.4 1060.5,320.5" stroke="#050405" stroke-width="1.09" fill="none" opacity="0.69" stroke-linecap="round"/><path d="M354.0,260.5 C529.4,219.3 770.2,235.2 1025.0,270.8" stroke="#050405" stroke-width="1.49" fill="none" opacity="0.57" stroke-linecap="round"/><path d="M354.0,260.3 C545.9,228.9 824.6,287.4 1044.2,317.1" stroke="#050405" stroke-width="1.36" fill="none" opacity="0.80" stroke-linecap="round"/><path d="M354.0,250.5 C567.1,266.1 800.2,193.2 1028.7,271.1" stroke="#050405" stroke-width="0.82" fill="none" opacity="0.39" stroke-linecap="round"/><path d="M354.0,257.4 C570.4,223.5 881.9,215.6 1015.5,216.7" stroke="#050405" stroke-width="1.38" fill="none" opacity="0.43" stroke-linecap="round"/><path d="M354.0,256.0 C626.0,203.0 908.0,295.7 1051.7,216.9" stroke="#050405" stroke-width="1.34" fill="none" opacity="0.51" stroke-linecap="round"/><path d="M354.0,245.0 C530.9,308.9 788.4,381.3 1037.7,314.6" stroke="#050405" stroke-width="0.63" fill="none" opacity="0.51" stroke-linecap="round"/><path d="M354.0,267.3 C611.0,307.3 893.3,261.0 1052.2,313.2" stroke="#050405" stroke-width="0.99" fill="none" opacity="0.43" stroke-linecap="round"/><path d="M354.0,262.0 C501.2,337.3 908.5,245.3 1045.4,237.3" stroke="#050405" stroke-width="1.09" fill="none" opacity="0.78" stroke-linecap="round"/><path d="M354.0,254.7 C524.5,177.5 870.2,233.8 1031.8,247.3" stroke="#050405" stroke-width="1.11" fill="none" opacity="0.38" stroke-linecap="round"/>
+<path d="M354.0,268.8 C500.1,293.2 881.9,321.3 1027.4,308.9" stroke="#050405" stroke-width="0.75" fill="none" opacity="0.65" stroke-linecap="round"/><path d="M354.0,259.0 C541.4,251.2 865.4,350.3 1009.1,314.2" stroke="#050405" stroke-width="1.07" fill="none" opacity="0.62" stroke-linecap="round"/><path d="M354.0,254.5 C485.4,251.9 788.6,299.1 993.4,307.9" stroke="#050405" stroke-width="1.05" fill="none" opacity="0.61" stroke-linecap="round"/><path d="M354.0,257.7 C523.0,231.2 818.0,343.5 991.8,307.2" stroke="#050405" stroke-width="0.94" fill="none" opacity="0.44" stroke-linecap="round"/><path d="M354.0,267.0 C607.9,286.2 885.0,333.5 1019.8,344.2" stroke="#050405" stroke-width="1.09" fill="none" opacity="0.83" stroke-linecap="round"/><path d="M354.0,246.5 C548.0,248.7 833.5,374.1 1017.7,343.2" stroke="#050405" stroke-width="0.85" fill="none" opacity="0.77" stroke-linecap="round"/><path d="M354.0,251.9 C549.8,256.8 910.3,369.1 1024.1,352.8" stroke="#050405" stroke-width="0.84" fill="none" opacity="0.46" stroke-linecap="round"/><path d="M354.0,251.1 C606.2,234.2 901.2,300.8 1015.0,314.6" stroke="#050405" stroke-width="1.08" fill="none" opacity="0.70" stroke-linecap="round"/><path d="M354.0,256.1 C561.0,242.4 779.0,340.7 1005.9,339.9" stroke="#050405" stroke-width="1.07" fill="none" opacity="0.66" stroke-linecap="round"/><path d="M354.0,244.1 C608.5,221.6 878.4,311.6 1021.0,343.7" stroke="#050405" stroke-width="0.93" fill="none" opacity="0.49" stroke-linecap="round"/><path d="M354.0,248.3 C557.9,274.1 796.9,290.4 1023.8,311.5" stroke="#050405" stroke-width="1.04" fill="none" opacity="0.56" stroke-linecap="round"/><path d="M354.0,262.1 C501.1,274.7 743.6,357.9 981.6,324.8" stroke="#050405" stroke-width="0.61" fill="none" opacity="0.71" stroke-linecap="round"/><path d="M354.0,242.6 C501.8,219.6 847.7,340.0 992.8,348.3" stroke="#050405" stroke-width="0.62" fill="none" opacity="0.85" stroke-linecap="round"/><path d="M354.0,246.2 C556.8,263.9 748.4,312.0 981.8,323.9" stroke="#050405" stroke-width="0.62" fill="none" opacity="0.57" stroke-linecap="round"/>
+<g filter="url(#glow)"><text x="354.0" y="274.0" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="74" fill="#a1070f">呪<animate attributeName="opacity" values="1;1;0.35;1;1;0.6;1" dur="3.7s" repeatCount="indefinite"/></text></g>
+<path d="M348.9,278.0 q1.5,11.4 0,22.7" stroke="#7a0209" stroke-width="3.0" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="348.9" cy="300.7" r="2.7" fill="#7a0209"/>
+<path d="M359.3,278.0 q1.5,11.9 0,23.9" stroke="#7a0209" stroke-width="3.1" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="359.3" cy="301.9" r="2.9" fill="#7a0209"/>
+<path d="M379.0,278.0 q1.5,11.6 0,23.2" stroke="#7a0209" stroke-width="2.4" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="379.0" cy="301.2" r="2.7" fill="#7a0209"/>
+<path d="M366.5,278.0 q1.5,11.1 0,22.2" stroke="#7a0209" stroke-width="2.0" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="366.5" cy="300.2" r="2.2" fill="#7a0209"/>
+<path d="M335.0,278.0 q1.5,7.8 0,15.6" stroke="#7a0209" stroke-width="2.0" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="335.0" cy="293.6" r="2.3" fill="#7a0209"/>
+<text x="1042.0" y="200" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="16" fill="#d2353c" font-weight="bold">9665.00</text>
+<text x="1042.0" y="362" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#a1070f">expected 12140.00</text>
+<text x="354.0" y="362" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#a1070f">total_cost 16500 &#8594; 18975</text>
+<text x="60" y="408" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="17" fill="#c8bfae" letter-spacing="1">verified_state</text>
+<text x="60" y="426" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#6f6556">deterministic verifier: the observation is sealed and re-fetched</text>
+<g filter="url(#paper)"><rect x="130" y="452" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="164.7" y1="452" x2="164.7" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="130" y1="486.7" x2="234" y2="486.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="199.3" y1="452" x2="199.3" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="130" y1="521.3" x2="234" y2="521.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="130" y="452" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="182.0" y="522" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">壱</text>
+<text x="182.0" y="578" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=1 get_budget</text>
+<g filter="url(#paper)"><rect x="302" y="452" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="336.7" y1="452" x2="336.7" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="302" y1="486.7" x2="406" y2="486.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="371.3" y1="452" x2="371.3" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="302" y1="521.3" x2="406" y2="521.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="302" y="452" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="354.0" y="522" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">弐</text>
+<text x="354.0" y="578" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=2 handover</text>
+<g filter="url(#paper)"><rect x="474" y="452" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="508.7" y1="452" x2="508.7" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="474" y1="486.7" x2="578" y2="486.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="543.3" y1="452" x2="543.3" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="474" y1="521.3" x2="578" y2="521.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="474" y="452" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="526.0" y="522" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">参</text>
+<text x="526.0" y="578" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=3 electrical</text>
+<g filter="url(#paper)"><rect x="646" y="452" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="680.7" y1="452" x2="680.7" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="646" y1="486.7" x2="750" y2="486.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="715.3" y1="452" x2="715.3" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="646" y1="521.3" x2="750" y2="521.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="646" y="452" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="698.0" y="522" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">肆</text>
+<text x="698.0" y="578" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=4 inspection</text>
+<g filter="url(#paper)"><rect x="818" y="452" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="852.7" y1="452" x2="852.7" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="818" y1="486.7" x2="922" y2="486.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="887.3" y1="452" x2="887.3" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="818" y1="521.3" x2="922" y2="521.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="818" y="452" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="870.0" y="522" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">伍</text>
+<text x="870.0" y="578" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">t=5 framing</text>
+<g filter="url(#paper)"><rect x="990" y="452" width="104" height="104" fill="#cfc6b1" rx="2"/></g>
+<line x1="1024.7" y1="452" x2="1024.7" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="990" y1="486.7" x2="1094" y2="486.7" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="1059.3" y1="452" x2="1059.3" y2="556" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<line x1="990" y1="521.3" x2="1094" y2="521.3" stroke="#6b5a44" stroke-width="1" opacity="0.35"/>
+<rect x="990" y="452" width="104" height="104" fill="none" stroke="#1a1410" stroke-width="3"/>
+<text x="1042.0" y="522" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="50" fill="#1b1512" opacity="0.88">答</text>
+<text x="1042.0" y="578" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#8a7f6e">answer</text>
+<path d="M354.0,486.7 C378.1,500.7 400.4,439.1 429.2,493.6" stroke="#050405" stroke-width="1.35" fill="none" opacity="0.48" stroke-linecap="round"/><path d="M354.0,486.6 C389.9,483.9 428.3,462.5 451.8,501.6" stroke="#050405" stroke-width="1.17" fill="none" opacity="0.78" stroke-linecap="round"/><path d="M354.0,494.6 C372.1,523.6 417.6,495.5 439.1,517.7" stroke="#050405" stroke-width="0.63" fill="none" opacity="0.78" stroke-linecap="round"/><path d="M354.0,493.2 C382.8,540.4 412.7,568.0 437.9,534.3" stroke="#050405" stroke-width="1.00" fill="none" opacity="0.82" stroke-linecap="round"/><path d="M354.0,504.6 C366.9,556.7 391.5,489.1 406.9,474.9" stroke="#050405" stroke-width="0.87" fill="none" opacity="0.60" stroke-linecap="round"/><path d="M354.0,490.8 C374.8,536.1 404.5,558.8 419.5,510.8" stroke="#050405" stroke-width="1.37" fill="none" opacity="0.85" stroke-linecap="round"/><path d="M354.0,498.8 C376.1,544.1 395.7,556.8 410.2,532.9" stroke="#050405" stroke-width="0.79" fill="none" opacity="0.77" stroke-linecap="round"/><path d="M354.0,496.1 C377.1,550.9 392.7,502.7 416.2,469.1" stroke="#050405" stroke-width="0.97" fill="none" opacity="0.43" stroke-linecap="round"/><path d="M354.0,488.2 C372.1,501.1 406.8,558.3 440.4,533.8" stroke="#050405" stroke-width="0.90" fill="none" opacity="0.79" stroke-linecap="round"/><path d="M354.0,507.5 C373.2,460.1 408.9,491.4 427.3,543.9" stroke="#050405" stroke-width="0.78" fill="none" opacity="0.55" stroke-linecap="round"/><path d="M354.0,497.1 C374.8,476.2 400.9,511.8 409.8,467.4" stroke="#050405" stroke-width="0.94" fill="none" opacity="0.58" stroke-linecap="round"/><path d="M354.0,494.6 C379.0,508.0 421.0,512.4 434.2,511.7" stroke="#050405" stroke-width="0.99" fill="none" opacity="0.71" stroke-linecap="round"/><path d="M354.0,486.7 C373.2,492.1 392.0,532.7 417.1,542.2" stroke="#050405" stroke-width="1.12" fill="none" opacity="0.36" stroke-linecap="round"/><path d="M354.0,497.2 C379.9,493.5 415.3,452.3 433.6,468.8" stroke="#050405" stroke-width="1.24" fill="none" opacity="0.72" stroke-linecap="round"/><path d="M354.0,480.6 C374.0,452.7 390.4,528.5 405.0,518.1" stroke="#050405" stroke-width="0.89" fill="none" opacity="0.53" stroke-linecap="round"/><path d="M354.0,488.8 C371.3,475.0 406.7,458.7 420.5,511.6" stroke="#050405" stroke-width="1.11" fill="none" opacity="0.72" stroke-linecap="round"/><path d="M354.0,488.7 C368.6,453.7 395.9,550.5 413.1,528.3" stroke="#050405" stroke-width="0.69" fill="none" opacity="0.51" stroke-linecap="round"/><path d="M354.0,489.3 C387.3,452.3 415.4,515.9 443.7,499.1" stroke="#050405" stroke-width="1.40" fill="none" opacity="0.58" stroke-linecap="round"/><path d="M354.0,486.3 C366.9,520.7 397.8,470.9 408.0,506.4" stroke="#050405" stroke-width="0.85" fill="none" opacity="0.75" stroke-linecap="round"/><path d="M354.0,498.0 C374.0,474.7 424.5,466.0 442.3,491.6" stroke="#050405" stroke-width="0.91" fill="none" opacity="0.56" stroke-linecap="round"/><path d="M354.0,491.8 C369.8,436.3 411.2,580.2 422.5,537.6" stroke="#050405" stroke-width="1.49" fill="none" opacity="0.57" stroke-linecap="round"/><path d="M354.0,506.6 C386.9,544.3 426.3,483.9 448.4,481.8" stroke="#050405" stroke-width="0.86" fill="none" opacity="0.52" stroke-linecap="round"/><path d="M354.0,486.4 C367.2,521.1 385.4,556.3 405.4,511.1" stroke="#050405" stroke-width="1.22" fill="none" opacity="0.81" stroke-linecap="round"/><path d="M354.0,505.1 C372.8,532.6 413.8,487.7 447.0,510.2" stroke="#050405" stroke-width="1.20" fill="none" opacity="0.61" stroke-linecap="round"/><path d="M354.0,491.6 C379.5,463.9 431.4,510.4 449.0,513.0" stroke="#050405" stroke-width="1.30" fill="none" opacity="0.53" stroke-linecap="round"/><path d="M354.0,485.5 C371.5,518.2 416.1,563.6 428.7,529.3" stroke="#050405" stroke-width="1.34" fill="none" opacity="0.35" stroke-linecap="round"/><path d="M354.0,497.6 C377.2,471.7 420.7,459.4 445.1,468.0" stroke="#050405" stroke-width="1.03" fill="none" opacity="0.74" stroke-linecap="round"/><path d="M354.0,480.1 C365.4,431.7 396.8,513.8 404.7,474.1" stroke="#050405" stroke-width="0.68" fill="none" opacity="0.60" stroke-linecap="round"/><path d="M354.0,488.8 C375.0,498.5 398.0,457.5 417.7,492.1" stroke="#050405" stroke-width="0.90" fill="none" opacity="0.41" stroke-linecap="round"/><path d="M354.0,495.6 C372.1,459.6 412.1,506.1 437.8,494.4" stroke="#050405" stroke-width="1.30" fill="none" opacity="0.54" stroke-linecap="round"/><path d="M354.0,502.4 C375.7,502.0 415.4,489.6 433.1,498.5" stroke="#050405" stroke-width="1.22" fill="none" opacity="0.58" stroke-linecap="round"/><path d="M354.0,486.9 C370.0,478.4 406.8,562.1 428.8,519.6" stroke="#050405" stroke-width="1.44" fill="none" opacity="0.54" stroke-linecap="round"/><path d="M354.0,505.1 C379.6,462.9 424.3,503.2 441.5,485.0" stroke="#050405" stroke-width="1.40" fill="none" opacity="0.75" stroke-linecap="round"/><path d="M354.0,498.7 C372.7,508.5 404.9,469.2 438.7,509.1" stroke="#050405" stroke-width="1.30" fill="none" opacity="0.37" stroke-linecap="round"/>
+<g filter="url(#glow)"><text x="354.0" y="512.0" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="74" fill="#a1070f">呪<animate attributeName="opacity" values="1;1;0.35;1;1;0.6;1" dur="3.7s" repeatCount="indefinite"/></text></g>
+<path d="M338.8,516.0 q1.5,12.3 0,24.6" stroke="#7a0209" stroke-width="2.6" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="338.8" cy="540.6" r="2.7" fill="#7a0209"/>
+<path d="M346.2,516.0 q1.5,16.3 0,32.6" stroke="#7a0209" stroke-width="3.4" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="346.2" cy="548.6" r="2.8" fill="#7a0209"/>
+<path d="M347.7,516.0 q1.5,17.2 0,34.4" stroke="#7a0209" stroke-width="3.0" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="347.7" cy="550.4" r="2.0" fill="#7a0209"/>
+<path d="M331.9,516.0 q1.5,9.3 0,18.6" stroke="#7a0209" stroke-width="2.4" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="331.9" cy="534.6" r="3.2" fill="#7a0209"/>
+<path d="M339.5,516.0 q1.5,19.2 0,38.5" stroke="#7a0209" stroke-width="2.6" fill="none" stroke-linecap="round" filter="url(#bleed)"/>
+<circle cx="339.5" cy="554.5" r="3.5" fill="#7a0209"/>
+<g transform="rotate(-4 453 504)" filter="url(#paper)"><rect x="436" y="440" width="36" height="124" fill="#e8dcc0"/></g>
+<g transform="rotate(-4 453 504)"><rect x="439" y="443" width="30" height="118" fill="none" stroke="#9e1b20" stroke-width="1.2"/><text x="454" y="474" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="26" fill="#9e1b20" font-weight="bold">封</text><text x="454" y="504" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="17" fill="#2a1a12">検</text><text x="454" y="526" text-anchor="middle" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','IPAMincho','IPAPMincho',serif" font-size="17" fill="#2a1a12">証</text><path d="M446,534 q9,7 0,14 q9,7 0,14" stroke="#9e1b20" stroke-width="1.6" fill="none"/></g>
+<path d="M454,586 C454,634 336,634 342,592" stroke="#b8ad95" stroke-width="1.6" fill="none" stroke-dasharray="5 5"/>
+<path d="M335,602 l7,-10 l6,11" stroke="#b8ad95" stroke-width="1.6" fill="none"/>
+<text x="476" y="622" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#b8ad95">再取得 re-fetch: INVARIANT_VIOLATION, recovered in 1 call</text>
+<text x="1042.0" y="438" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="16" fill="#9fb98a" font-weight="bold">12140.00</text>
+<rect width="1200" height="690" filter="url(#grain)" opacity="0.10"/>
+<rect width="1200" height="690" fill="url(#scan)" opacity="0.5"/>
+<rect width="1200" height="690" fill="url(#vignette)"/>
+<rect width="1200" height="690" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;0.035;0;0;0;0.02;0" dur="5.3s" repeatCount="indefinite"/></rect>
+<text x="1140" y="666" text-anchor="end" font-family="ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace" font-size="13" fill="#c8bfae" opacity="0.55" letter-spacing="2">&#9654; PLAY  SEED 0  T=2</text>
+</svg>
