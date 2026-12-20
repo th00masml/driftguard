@@ -12,7 +12,7 @@ from driftguard.cli import main
 from driftguard.inject import InjectionConfig
 from driftguard.llm import LLMError, MockAgentClient, OpenAICompatClient, extract_json
 from driftguard.metrics import compute_metrics, load_records
-from driftguard.runner import EpisodeConfig, run_episode, run_suite
+from driftguard.runner import EpisodeConfig, run_episode, run_matrix, run_suite
 from driftguard.schemas import InjectionType, Mode, RunRecord, load_tasks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,6 +160,35 @@ def test_run_suite_writes_jsonl(tmp_path):
         assert key in row
     assert row["inject_step"] == 2 and row["inject_type"] == "fact_negation"
     assert len(row["tasks_sha256"]) == 64
+
+
+def test_parallel_suite_matches_sequential(tmp_path):
+    cfg = EpisodeConfig(mode=Mode.VERIFIED_STATE,
+                        injection=InjectionConfig(InjectionType.NUMERIC_SHIFT, 2))
+    _, seq = run_suite(TASKS_PATH, MockAgentClient, cfg, model="mock", backend="mock",
+                       out_dir=tmp_path / "a", limit=9)
+    path, par = run_suite(TASKS_PATH, MockAgentClient, cfg, model="mock", backend="mock",
+                          out_dir=tmp_path / "b", limit=9, workers=4)
+    assert [r.task_id for r in par] == [r.task_id for r in seq]
+    assert [(r.final_answer, r.correct, r.n_tool_calls) for r in par] == [
+        (r.final_answer, r.correct, r.n_tool_calls) for r in seq]
+    assert len(path.read_text().splitlines()) == 9
+
+
+def test_matrix_resume_skips_recorded_episodes(tmp_path):
+    kw = dict(model="mock", backend="mock", modes=[Mode.BASELINE_REACT, Mode.GOAL_ANCHORING],
+              inject_types=[InjectionType.SILENT_DROP], inject_steps=[1, 2], out_dir=tmp_path,
+              limit=3)
+    run_matrix(TASKS_PATH, MockAgentClient, **kw)
+    first = sorted(tmp_path.glob("*.jsonl"))
+    victim = first[-1]  # simulate an interrupted cell: keep one of its three episodes
+    victim.write_text(victim.read_text().splitlines()[0] + "\n")
+    new_paths = run_matrix(TASKS_PATH, MockAgentClient, resume=True, **kw)
+    assert len(new_paths) == 1
+    assert len(new_paths[0].read_text().splitlines()) == 2
+    records = load_records(tmp_path)
+    assert len(records) == 2 * 3 * 3  # 2 modes x 3 cells x 3 tasks, no duplicates
+    assert run_matrix(TASKS_PATH, MockAgentClient, resume=True, **kw) == []
 
 
 def test_cli_run_and_report(tmp_path, capsys):

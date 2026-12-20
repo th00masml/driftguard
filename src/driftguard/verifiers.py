@@ -10,7 +10,9 @@
 
 from __future__ import annotations
 
+import functools
 import math
+import threading
 from typing import Any
 
 import z3
@@ -27,6 +29,19 @@ from driftguard.tools import (
 )
 
 PASS = VerificationResult(passed=True)
+
+
+# z3's default context is process-global and not thread-safe; parallel episodes share it.
+_Z3_LOCK = threading.Lock()
+
+
+def _z3_serialized(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with _Z3_LOCK:
+            return fn(*args, **kwargs)
+
+    return wrapper
 
 
 def _fail(code: str, details: str) -> VerificationResult:
@@ -160,6 +175,7 @@ def _precedences(task: Task) -> list[Constraint]:
     return [c for c in task.constraints if c.type == "precedence"]
 
 
+@_z3_serialized
 def check_precedence(task: Task, order: list[str]) -> VerificationResult:
     """Is the visiting order consistent with every precedence constraint?
 
@@ -188,6 +204,7 @@ def check_precedence(task: Task, order: list[str]) -> VerificationResult:
     return _fail("ORDER_VIOLATION", "; ".join(broken))
 
 
+@_z3_serialized
 def precedence_feasible(task: Task) -> tuple[bool, list[str]]:
     """Use z3 to find any order of all planned items satisfying every precedence constraint
     (i.e. prove the dependency graph is acyclic). Returns (sat, an ordering)."""

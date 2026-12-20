@@ -46,6 +46,8 @@ def _add_backend_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--anchor-every", type=int, default=2,
                    help="goal_anchoring: consistency check every k tool calls")
     p.add_argument("--limit", type=int, default=None, help="only the first N tasks")
+    p.add_argument("--workers", type=int, default=1,
+                   help="episodes in flight at once; match OLLAMA_NUM_PARALLEL")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -73,6 +75,8 @@ def build_parser() -> argparse.ArgumentParser:
     ablate.add_argument("--steps", nargs="+", type=int, default=[1, 2, 3, 4, 5])
     ablate.add_argument("--seeds", nargs="+", type=int, default=[0])
     ablate.add_argument("--plot", default="docs/report.png")
+    ablate.add_argument("--resume", action="store_true",
+                        help="skip episodes already recorded in --out")
 
     report = sub.add_parser("report", help="markdown table + docs/report.png from results")
     report.add_argument("--input", default="results")
@@ -105,6 +109,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     out_path, records = run_suite(
         args.tasks, _client_factory(args), config, model=args.model, backend=args.backend,
         out_dir=args.out, task_ids=args.task_ids, limit=args.limit, on_record=progress,
+        workers=args.workers,
     )
     print(f"\nwrote {len(records)} records to {out_path}\n")
     print(markdown_table(compute_metrics(records)))
@@ -116,7 +121,8 @@ def cmd_ablate(args: argparse.Namespace) -> int:
         args.tasks, _client_factory(args), model=args.model, backend=args.backend,
         modes=args.modes, inject_types=args.inject_types, inject_steps=args.steps,
         seeds=args.seeds, anchor_every=args.anchor_every, out_dir=args.out, limit=args.limit,
-        progress=lambda msg: print(msg, flush=True),
+        progress=lambda msg: print(msg, flush=True), workers=args.workers,
+        resume=args.resume,
     )
     text, plot = report_from_dir(args.out, args.plot)
     print("\n" + text)

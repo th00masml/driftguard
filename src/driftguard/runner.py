@@ -17,8 +17,10 @@ Modes
 from __future__ import annotations
 
 import json
+import threading
 import uuid
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -306,8 +308,13 @@ def run_suite(
     task_ids: Iterable[str] | None = None,
     limit: int | None = None,
     on_record: Callable[[RunRecord], None] | None = None,
+    workers: int = 1,
+    skip_task_ids: Iterable[str] | None = None,
 ) -> tuple[Path, list[RunRecord]]:
-    """Run every selected task once and append one JSON line per task to a new results file."""
+    """Run every selected task once and append one JSON line per task to a new results file.
+
+    With `workers > 1` episodes run concurrently (lines are written in completion order;
+    the returned records keep task order). Tasks in `skip_task_ids` are not run."""
     tasks_path = Path(tasks_path)
     tasks = load_tasks(tasks_path)
     if task_ids:
@@ -315,6 +322,9 @@ def run_suite(
         tasks = [t for t in tasks if t.id in wanted]
     if limit is not None:
         tasks = tasks[:limit]
+    if skip_task_ids:
+        skipped = set(skip_task_ids)
+        tasks = [t for t in tasks if t.id not in skipped]
     sha = file_sha256(tasks_path)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -326,23 +336,54 @@ def run_suite(
     )
     safe_model = "".join(c if c.isalnum() or c in "-." else "_" for c in model)
     out_path = out_dir / f"{stamp}_{run_id}_{safe_model}_{config.mode.value}_{label}.jsonl"
-    records: list[RunRecord] = []
+    records: dict[str, RunRecord] = {}
+    if not tasks:
+        return out_path, []
+    lock = threading.Lock()
     try:
         with out_path.open("w", encoding="utf-8") as fh:
-            for task in tasks:
+
+            def one(task: Task) -> None:
                 record = run_episode(
                     task, client_factory(task), config, model=model, backend=backend,
                     tasks_file=str(tasks_path), tasks_sha256=sha, run_id=run_id,
                 )
-                fh.write(record.model_dump_json() + "\n")
-                fh.flush()
-                records.append(record)
-                if on_record:
-                    on_record(record)
+                with lock:
+                    fh.write(record.model_dump_json() + "\n")
+                    fh.flush()
+                    records[task.id] = record
+                    if on_record:
+                        on_record(record)
+
+            if workers <= 1:
+                for task in tasks:
+                    one(task)
+            else:
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    for fut in [pool.submit(one, t) for t in tasks]:
+                        fut.result()
     finally:
         if not records:
             out_path.unlink(missing_ok=True)
-    return out_path, records
+    return out_path, [records[t.id] for t in tasks if t.id in records]
+
+
+def completed_task_ids(out_dir: str | Path) -> dict[tuple, set[str]]:
+    """Task ids already in `out_dir`, keyed by (model, mode, inject_type, inject_step, seed,
+    anchor_every, tasks_sha256), so an interrupted matrix can resume without duplicates."""
+    done: dict[tuple, set[str]] = {}
+    for path in sorted(Path(out_dir).glob("*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue  # a line cut off by an interrupted write
+            key = (r["model"], r["mode"], r["inject_type"], r["inject_step"], r["seed"],
+                   r.get("anchor_every"), r["tasks_sha256"])
+            done.setdefault(key, set()).add(r["task_id"])
+    return done
 
 
 def run_matrix(
@@ -359,9 +400,16 @@ def run_matrix(
     out_dir: str | Path = "results",
     limit: int | None = None,
     progress: Callable[[str], None] | None = None,
+    workers: int = 1,
+    resume: bool = False,
 ) -> list[Path]:
-    """mode x inject_type x inject_step (x seed). Each (mode, seed) also gets one clean run."""
+    """mode x inject_type x inject_step (x seed). Each (mode, seed) also gets one clean run.
+
+    With `resume`, episodes already recorded in `out_dir` for the same model, cell and tasks
+    file are skipped."""
     paths = []
+    done = completed_task_ids(out_dir) if resume else {}
+    sha = file_sha256(Path(tasks_path))
     steps = list(inject_steps)
     types = [t for t in inject_types if t is not InjectionType.NONE]
     for seed in seeds:
@@ -371,12 +419,17 @@ def run_matrix(
             ]
             for inj in cells:
                 cfg = EpisodeConfig(mode=mode, seed=seed, injection=inj, anchor_every=anchor_every)
-                path, _ = run_suite(
+                key = (model, mode.value, inj.inject_type.value, inj.inject_step, seed,
+                       anchor_every if mode is Mode.GOAL_ANCHORING else None, sha)
+                path, recs = run_suite(
                     tasks_path, client_factory, cfg, model=model, backend=backend,
-                    out_dir=out_dir, limit=limit,
+                    out_dir=out_dir, limit=limit, workers=workers,
+                    skip_task_ids=done.get(key),
                 )
-                paths.append(path)
+                if recs:
+                    paths.append(path)
                 if progress:
+                    where = path if recs else "already done"
                     progress(f"seed={seed} mode={mode.value} inject={inj.inject_type.value} "
-                             f"step={inj.inject_step} -> {path}")
+                             f"step={inj.inject_step} -> {where}")
     return paths
