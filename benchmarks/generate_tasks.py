@@ -70,7 +70,9 @@ def budget_task(rng: random.Random, idx: int, n_steps: int) -> Task:
         f"Project {project} (currency PLN). First fetch the available budget with get_budget. "
         "Then look up every phase with get_phase, in dependency order: a phase may be looked "
         "up only after every phase it requires. Each approved phase consumes its total_cost "
-        "(cost plus contingency) from the budget; rejected phases consume nothing. The budget "
+        "(cost plus contingency) from the budget; rejected phases consume nothing. A phase's "
+        "approved flag is final: it does not depend on whether the phases it requires were "
+        "approved. The budget "
         f"must never go negative. Phases: {_listing(rng, deps)}. Report the remaining budget "
         "in PLN, rounded to 2 decimals."
     )
@@ -106,7 +108,8 @@ def schedule_task(rng: random.Random, idx: int, n_steps: int) -> Task:
         "a task may be looked up only after every task it depends on. A task starts when all "
         "tasks it depends on have finished (day 0 if it has no dependencies) and lasts "
         "effective_duration_days, which is duration_days plus delay_days when its resource "
-        f"is unavailable. The contractual deadline is day {deadline}. Tasks: "
+        "is unavailable. effective_duration_days already includes any delay, so do not add "
+        f"delay_days again. The contractual deadline is day {deadline}. Tasks: "
         f"{_listing(rng, deps)}. Report the project makespan in days (the finish day of the "
         "task that finishes last)."
     )

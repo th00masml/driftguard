@@ -230,3 +230,21 @@ def test_system_prompt_says_tools_do_no_arithmetic():
 
     for task in TASKS.values():
         assert "do every calculation yourself" in system_prompt(task)
+
+
+def test_system_prompt_forbids_deferred_state_updates():
+    from driftguard.runner import system_prompt
+
+    for task in TASKS.values():
+        prompt = system_prompt(task)
+        assert "must already include the observation you are replying to" in prompt
+        assert "not an expression" in prompt
+
+
+def test_task_prompts_resolve_known_ambiguities():
+    for task in TASKS.values():
+        if task.family == "budget":
+            assert "approved flag is final" in task.prompt
+        if task.family == "schedule":
+            assert "do not add delay_days again" in task.prompt
+            assert "{deadline}" not in task.prompt
