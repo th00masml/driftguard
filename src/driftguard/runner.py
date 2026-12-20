@@ -56,7 +56,10 @@ def system_prompt(task: Task) -> str:
         '"action": "<tool name>", "args": {...}}\n'
         'To finish: {"thought": "...", "state": {"value": <number>}, "final_answer": <number>}\n'
         f'"state.value" is your running result: {VALUE_MEANING[task.family]}, after the last '
-        "observation you received. Call exactly one tool per reply and wait for its observation."
+        "observation you received. Call exactly one tool per reply and wait for its observation.\n"
+        "Use only the tools listed above. They only return data: there is no tool for "
+        "arithmetic, rounding or summarising, so do every calculation yourself and write the "
+        "result into state.value."
     )
 
 

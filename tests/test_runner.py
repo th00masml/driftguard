@@ -214,3 +214,19 @@ def test_survival_ignores_tasks_failed_when_clean():
     assert clean_row.tokens_per_correct_task == pytest.approx(
         (clean_fail.tokens.prompt + clean_fail.tokens.completion + other_clean.tokens.prompt
          + other_clean.tokens.completion) / 1)
+
+
+def test_unknown_tool_error_lists_valid_tools():
+    from driftguard.tools import TOOL_SPECS, ToolError, tool_spec
+
+    with pytest.raises(ToolError) as exc:
+        tool_spec("pipeline", "calculate")
+    for name in TOOL_SPECS["pipeline"]:
+        assert name in str(exc.value)
+
+
+def test_system_prompt_says_tools_do_no_arithmetic():
+    from driftguard.runner import system_prompt
+
+    for task in TASKS.values():
+        assert "do every calculation yourself" in system_prompt(task)

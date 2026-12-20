@@ -126,7 +126,10 @@ def tool_spec(family: str, tool: str) -> ToolSpec:
     try:
         return TOOL_SPECS[family][tool]
     except KeyError as exc:
-        raise ToolError(f"unknown tool {tool!r} for family {family!r}") from exc
+        valid = ", ".join(sorted(TOOL_SPECS[family]))
+        raise ToolError(
+            f"unknown tool {tool!r} for family {family!r}; valid tools: {valid}"
+        ) from exc
 
 
 def _find(items: list[dict[str, Any]], key: str, value: Any) -> dict[str, Any]:

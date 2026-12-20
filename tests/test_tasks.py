@@ -85,3 +85,12 @@ def test_tasks_file_is_reproducible(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "OUT", out)
     module.main()
     assert out.read_bytes() == TASKS_PATH.read_bytes()
+
+
+def test_file_sha256_ignores_crlf(tmp_path):
+    from driftguard.schemas import file_sha256
+
+    lf, crlf = tmp_path / "lf.jsonl", tmp_path / "crlf.jsonl"
+    lf.write_bytes(b'{"a": 1}\n{"b": 2}\n')
+    crlf.write_bytes(b'{"a": 1}\r\n{"b": 2}\r\n')
+    assert file_sha256(lf) == file_sha256(crlf)

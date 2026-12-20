@@ -165,4 +165,5 @@ def load_tasks(path: str | Path) -> list[Task]:
 
 
 def file_sha256(path: str | Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    # Normalise CRLF so a Windows checkout hashes the same as Linux and macOS.
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
