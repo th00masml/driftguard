@@ -38,7 +38,7 @@ def test_final_answer_tolerance_and_strings():
     t = task("pipeline")
     assert verify_final_answer(t, t.expected_answer + 0.009).passed
     assert verify_final_answer(t, f"{t.expected_answer:,.2f}").passed
-    wrong = verify_final_answer(t, t.expected_answer + 0.5)
+    wrong = verify_final_answer(t, t.expected_answer + t.tolerance + 0.01)
     assert not wrong.passed and wrong.error_code == "WRONG_ANSWER"
 
 

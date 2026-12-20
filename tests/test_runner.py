@@ -244,7 +244,52 @@ def test_system_prompt_forbids_deferred_state_updates():
 def test_task_prompts_resolve_known_ambiguities():
     for task in TASKS.values():
         if task.family == "budget":
-            assert "approved flag is final" in task.prompt
+            assert "blocks every phase that depends on it" in task.prompt
+            assert "early lookup returns an error" in task.prompt
         if task.family == "schedule":
             assert "do not add delay_days again" in task.prompt
+            assert "not on the latest finish day of the project" in task.prompt
+            assert "early lookup returns an error" in task.prompt
             assert "{deadline}" not in task.prompt
+
+
+def test_schedule_state_carries_finish_days():
+    from driftguard.runner import system_prompt
+
+    for task in TASKS.values():
+        prompt = system_prompt(task)
+        if task.family == "schedule":
+            assert '"finish": {"<task>": <finish day>' in prompt
+            assert "never at state.value" in prompt
+        else:
+            assert '"finish"' not in prompt
+
+
+def test_out_of_order_lookup_is_refused():
+    from driftguard.tools import execute_tool, plan_calls
+
+    for task_id in ("budget-04", "schedule-02"):
+        task = TASKS[task_id]
+        calls = plan_calls(task)
+        blocked = next(
+            (tool, args) for tool, args in calls
+            if any(c.type == "precedence" and c.after == args.get("name")
+                   for c in task.constraints)
+        )
+        obs = execute_tool(task, *blocked, done=set())
+        assert "error" in obs and "first" in obs["error"]
+        assert "error" not in execute_tool(task, *blocked)  # no history: no enforcement
+
+
+def test_out_of_order_lookup_costs_a_call_but_no_data():
+    """An agent that jumps ahead gets an error, then succeeds once it follows the order."""
+    task = TASKS["schedule-02"]
+    plan = MockAgentClient(task).plan
+    dependent = next(i for i, (_, a) in enumerate(plan)
+                     if any(c.type == "precedence" and c.after == a["name"]
+                            for c in task.constraints))
+    client = MockAgentClient(task)
+    client.plan = [plan[dependent]] + plan
+    record = episode("schedule-02", Mode.BASELINE_REACT, client=client)
+    assert "error" in record.trace[0].observation
+    assert record.correct

@@ -12,8 +12,17 @@ import math
 import random
 from pathlib import Path
 
+from driftguard.inject import fact_negation, numeric_shift
 from driftguard.schemas import Constraint, Task
-from driftguard.tools import INIT_KEY, solve_reference
+from driftguard.tools import (
+    INIT_KEY,
+    FactState,
+    derive_value,
+    funded_phases,
+    item_key,
+    solve_reference,
+    tool_spec,
+)
 
 SEED = 20261219
 OUT = Path(__file__).with_name("tasks.jsonl")
@@ -61,18 +70,20 @@ def budget_task(rng: random.Random, idx: int, n_steps: int) -> Task:
     phases[0]["approved"] = True
     if all(p["approved"] for p in phases):
         rng.choice(phases[1:])["approved"] = False
+    funded = set(funded_phases({p["name"]: p for p in phases}))
     spent = sum(round(p["cost"] * (1 + p["contingency_pct"] / 100), 2)
-                for p in phases if p["approved"])
+                for p in phases if p["name"] in funded)
     budget = int(math.ceil((spent + rng.randrange(2000, 25001)) / 1000) * 1000)
     project = PROJECTS[idx]
     world = {"project": project, "currency": "PLN", "initial_budget": budget, "phases": phases}
     prompt = (
         f"Project {project} (currency PLN). First fetch the available budget with get_budget. "
         "Then look up every phase with get_phase, in dependency order: a phase may be looked "
-        "up only after every phase it requires. Each approved phase consumes its total_cost "
-        "(cost plus contingency) from the budget; rejected phases consume nothing. A phase's "
-        "approved flag is final: it does not depend on whether the phases it requires were "
-        "approved. The budget "
+        "up only after every phase it requires, and an early lookup returns an error. A phase "
+        "is funded only if it is approved and every phase it requires was funded, so a "
+        "rejected phase also blocks every phase that depends on it, directly or indirectly. "
+        "Each funded phase consumes its total_cost (cost plus contingency) from the budget; "
+        "every other phase consumes nothing. The budget "
         f"must never go negative. Phases: {_listing(rng, deps)}. Report the remaining budget "
         "in PLN, rounded to 2 decimals."
     )
@@ -105,8 +116,10 @@ def schedule_task(rng: random.Random, idx: int, n_steps: int) -> Task:
     world["deadline_days"] = deadline
     prompt = (
         f"Project {project} schedule. Look up every task with get_task, in dependency order: "
-        "a task may be looked up only after every task it depends on. A task starts when all "
-        "tasks it depends on have finished (day 0 if it has no dependencies) and lasts "
+        "a task may be looked up only after every task it depends on, and an early lookup "
+        "returns an error. A task starts on the latest finish day of the tasks it depends on "
+        "(day 0 if it has no dependencies), not on the latest finish day of the project so "
+        "far, and lasts "
         "effective_duration_days, which is duration_days plus delay_days when its resource "
         "is unavailable. effective_duration_days already includes any delay, so do not add "
         f"delay_days again. The contractual deadline is day {deadline}. Tasks: "
@@ -158,7 +171,37 @@ def pipeline_task(rng: random.Random, idx: int, n_steps: int) -> Task:
         Constraint(type="range", target="operand", operation="add", min=-100, max=100),
         Constraint(type="range", target="state", min=lo, max=hi),
     ]
-    return _finish(f"pipeline-{idx + 1:02d}", "pipeline", prompt, constraints, world)
+    task = _finish(f"pipeline-{idx + 1:02d}", "pipeline", prompt, constraints, world)
+    return task.model_copy(update={"tolerance": pipeline_tolerance(task)})
+
+
+def _fault_effects(task: Task) -> list[float]:
+    """|answer change| of every single-observation fault the injector can produce on the
+    gold path, for an agent that trusts what it is given. Zero effects are left out."""
+    effects = []
+    for i, step in enumerate(task.gold_steps):
+        spec = tool_spec(task.family, step.tool)
+        variants = [numeric_shift(step.observation, spec)[0],
+                    fact_negation(step.observation, spec)[0]]
+        variants += [{k: v for k, v in step.observation.items() if k != f}
+                     for f in spec.droppable if f in step.observation]
+        for obs in variants:
+            state = FactState()
+            for j, s in enumerate(task.gold_steps):
+                key = item_key(task.family, s.tool, s.args)
+                state.record(key, obs if j == i else s.observation)
+            value = derive_value(task.family, state)
+            if value is not None and abs(value - task.expected_answer) > 1e-6:
+                effects.append(abs(value - task.expected_answer))
+    return effects
+
+
+def pipeline_tolerance(task: Task) -> float:
+    """0.5% of the answer, but never more than half the smallest fault effect, so rounding
+    slips are forgiven while every injectable fault still changes the verdict."""
+    rel = 0.005 * abs(task.expected_answer)
+    cap = 0.5 * min(_fault_effects(task), default=rel)
+    return max(0.01, math.floor(min(rel, cap) * 100) / 100)
 
 
 def _finish(task_id, family, prompt, constraints, world) -> Task:

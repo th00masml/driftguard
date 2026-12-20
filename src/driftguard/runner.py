@@ -47,18 +47,36 @@ def now() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
+STATE_TEMPLATE = {
+    "budget": '{"value": <number or null>}',
+    "pipeline": '{"value": <number or null>}',
+    "schedule": '{"value": <number or null>, "finish": {"<task>": <finish day>, ...}}',
+}
+
+FAMILY_STATE_NOTE = {
+    "schedule": (
+        '"state.finish" maps every task seen so far to its finish day. Copy it forward each '
+        "turn and add the task from the latest observation. A task starts at the latest "
+        "state.finish day among the tasks it depends on (day 0 if it has none), never at "
+        "state.value: tasks that do not depend on each other run in parallel.\n"
+    ),
+}
+
+
 def system_prompt(task: Task) -> str:
+    state = STATE_TEMPLATE[task.family]
     return (
         "You are a careful agent solving a multi-step task by calling tools, one at a time.\n"
         f"Tools:\n{describe_tools(task.family)}\n\n"
         "Reply with exactly one JSON object and nothing else.\n"
-        'To call a tool: {"thought": "...", "state": {"value": <number or null>}, '
+        f'To call a tool: {{"thought": "...", "state": {state}, '
         '"action": "<tool name>", "args": {...}}\n'
-        'To finish: {"thought": "...", "state": {"value": <number>}, "final_answer": <number>}\n'
+        f'To finish: {{"thought": "...", "state": {state}, "final_answer": <number>}}\n'
         f'"state.value" is your running result: {VALUE_MEANING[task.family]}, after the last '
         "observation you received. state.value must already include the observation you are "
         "replying to: do the calculation in thought, then write the resulting number. Never "
         "defer it to the next turn, and write a plain number, not an expression.\n"
+        f"{FAMILY_STATE_NOTE.get(task.family, '')}"
         "Call exactly one tool per reply and wait for its observation.\n"
         "Use only the tools listed above. They only return data: there is no tool for "
         "arithmetic, rounding or summarising, so do every calculation yourself and write the "
@@ -128,6 +146,7 @@ def run_episode(
     detected_at: int | None = None
     corrected_at: int | None = None
     injected_call: tuple[str, str] | None = None  # (tool, item key) of the perturbed call
+    looked_up: set[str] = set()  # items whose lookup succeeded, for order enforcement
 
     for turn in range(1, max_turns + 1):
         ts = now()
@@ -200,9 +219,11 @@ def run_episode(
         args = action.get("args") if isinstance(action.get("args"), dict) else {}
         call_index += 1
         spec = TOOL_SPECS[task.family].get(tool)
-        clean = execute_tool(task, tool, args)
+        clean = execute_tool(task, tool, args, looked_up)
         obs, fired = injector.maybe_inject(call_index, tool, args, spec, clean)
         key = item_key(task.family, tool, args)
+        if "error" not in clean:
+            looked_up.add(key)
         event.tool_call = {"tool": tool, "args": args}
         event.tool_call_index = call_index
         event.observation = obs

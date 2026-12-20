@@ -25,8 +25,12 @@ def closed_form(task: Task) -> float:
     """Independent answer computed straight from the world, bypassing tools and state code."""
     w = task.world
     if task.family == "budget":
+        funded: set[str] = set()
+        for p in w["phases"]:  # world order is a topological order of `requires`
+            if p["approved"] and all(r in funded for r in p["requires"]):
+                funded.add(p["name"])
         spent = sum(round(p["cost"] * (1 + p["contingency_pct"] / 100), 2)
-                    for p in w["phases"] if p["approved"])
+                    for p in w["phases"] if p["name"] in funded)
         return round(w["initial_budget"] - spent, 2)
     if task.family == "schedule":
         finish: dict[str, int] = {}
@@ -94,3 +98,29 @@ def test_file_sha256_ignores_crlf(tmp_path):
     lf.write_bytes(b'{"a": 1}\n{"b": 2}\n')
     crlf.write_bytes(b'{"a": 1}\r\n{"b": 2}\r\n')
     assert file_sha256(lf) == file_sha256(crlf)
+
+
+def test_budget_gating_changes_some_answers():
+    """At least one task has an approved phase that a rejected prerequisite leaves unfunded."""
+    gated = 0
+    for task in TASKS:
+        if task.family != "budget":
+            continue
+        approved = {p["name"] for p in task.world["phases"] if p["approved"]}
+        names = [p["name"] for p in task.world["phases"]]
+        assert names == sorted(names, key=names.index)
+        gated += any(p["approved"] and not set(p["requires"]) <= approved
+                     for p in task.world["phases"])
+    assert gated >= 1
+
+
+@pytest.mark.parametrize("task", [t for t in TASKS if t.family == "pipeline"], ids=lambda t: t.id)
+def test_pipeline_tolerance_never_hides_a_fault(task: Task):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "generate_tasks", TASKS_PATH.with_name("generate_tasks.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert 0.01 <= task.tolerance <= 0.005 * abs(task.expected_answer) + 1e-9
+    assert all(e > task.tolerance for e in module._fault_effects(task))
