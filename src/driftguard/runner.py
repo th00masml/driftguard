@@ -38,7 +38,7 @@ from driftguard.schemas import (
     load_tasks,
 )
 from driftguard.tools import TOOL_SPECS, VALUE_MEANING, describe_tools, execute_tool, item_key
-from driftguard.verifiers import StateVerifier, verify_final_answer
+from driftguard.verifiers import StateVerifier, fault_changes_answer, verify_final_answer
 
 MAX_FINAL_REJECTIONS = 2
 
@@ -204,6 +204,7 @@ def run_episode(
             event.injected = True
             event.clean_observation = clean
             injected_call = (tool, key)
+            injector.record.changes_answer = fault_changes_answer(task, key, obs)
         elif injected_call == (tool, key) and corrected_at is None:
             corrected_at = call_index
 

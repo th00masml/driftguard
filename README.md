@@ -152,9 +152,13 @@ Grouped by model, mode, fault type and step:
 
 - `clean_accuracy`: accuracy of the mode's clean runs.
 - `perturbed_accuracy`: accuracy over runs where the injection fired.
-- `error_survival_rate`: share of fired runs whose final answer is wrong. If a clean run of the same (model, mode, seed, task) exists and was itself wrong, that task is left out, so failures the agent makes anyway are not blamed on the injection.
+- `n_effective`: fired runs whose fault can change the answer, i.e. an agent on the gold path that trusts every observation would get it wrong. Stored per run as `injection.changes_answer`.
+- `error_survival_rate`: share of effective runs whose final answer is wrong. If a clean run of the same (model, mode, seed, task) exists and was itself wrong, that task is left out, so failures the agent makes anyway are not blamed on the injection.
+- `shared_survival_rate` (`survival_shared` in the table): the same rate over only the tasks that every mode of the model solved clean. Use this one to compare modes; `error_survival_rate` scores each mode on its own set of tasks.
+- `harmless_error_rate`: share of wrong answers among the other fired runs, where the fault cannot change the answer.
 - `recovery_steps`: tool-call index of the first re-fetch of the perturbed item minus `t`, averaged over runs that re-fetched it (`goal_anchoring`, `verified_state` only).
-- `detection_rate`: share of fired runs where the fault was flagged, by a verifier rejection or a `consistent: false` check.
+- `detection_rate`: share of fired runs where the fault was flagged, by a verifier rejection or a `consistent: false` check. The content of the reported issue is not checked, so read it next to `false_alarm_rate`.
+- `false_alarm_rate`: share of the mode's clean runs with at least one such flag (`goal_anchoring`, `verified_state` only).
 - `tokens_per_correct_task`: prompt + completion tokens of the whole group divided by the number of correct answers.
 
 ## <img src="assets/readme/icon-flag.svg" width="16" height="16" alt=""> Results
@@ -177,8 +181,8 @@ _No model results yet. Run the ablation and paste the summary table here._
 
 - The faults are transient: re-calling the tool returns the clean observation. This is the recovery path for both defences, so the benchmark measures detect-and-refetch, not reasoning around a persistent bad source.
 - `verified_state` can only catch what the observations make checkable. Tools return some redundant fields (`status`, `effective_duration_days` next to `duration_days`) and tasks declare ranges, so most `budget` and `schedule` faults are detectable while a shifted `pipeline` operand that stays inside its range is not. Detection rates reflect this design choice, not a general property of verifiers.
-- The redundancy cuts both ways: an agent that reads `effective_duration_days` never notices a negated `resource_available`, so `fact_negation` on `schedule` mostly has no effect on the answer.
-- The verifier tells the agent the verified state value on a mismatch. That is a strong signal and makes `verified_state` an upper bound on what deterministic state checking can buy.
+- The redundancy cuts both ways: an agent that reads `effective_duration_days` never notices a negated `resource_available`, so `fact_negation` on `schedule` has no effect on the answer. Such faults are left out of `error_survival_rate`, but `perturbed_accuracy` (and the figure) covers every fired run.
+- The verifier tells the agent the verified state value on a mismatch. That is a strong signal when the facts are right. When a fault passes the checks, the wrong value is committed as verified and the correct final answer is rejected with `FINAL_MISMATCH` (up to twice, then accepted), so on undetected faults `verified_state` can do worse than no verifier.
 - 30 synthetic tasks in three arithmetic-heavy families. They test error propagation, not domain knowledge, and small models also fail the arithmetic itself, which is why survival is computed against paired clean runs.
 - One seed by default. With `temperature=0` many OpenAI-compatible servers are close to deterministic, but not guaranteed to be; use `--seeds 0 1 2` for variance.
 - Token counts come from the server's `usage` field; when it is missing they are estimated as characters / 4 and the record is marked `estimated`.

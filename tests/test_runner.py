@@ -14,6 +14,7 @@ from driftguard.llm import LLMError, MockAgentClient, OpenAICompatClient, extrac
 from driftguard.metrics import compute_metrics, load_records
 from driftguard.runner import EpisodeConfig, run_episode, run_suite
 from driftguard.schemas import InjectionType, Mode, RunRecord, load_tasks
+from driftguard.verifiers import StateVerifier
 
 ROOT = Path(__file__).resolve().parents[1]
 TASKS_PATH = ROOT / "benchmarks" / "tasks.jsonl"
@@ -214,3 +215,79 @@ def test_survival_ignores_tasks_failed_when_clean():
     assert clean_row.tokens_per_correct_task == pytest.approx(
         (clean_fail.tokens.prompt + clean_fail.tokens.completion + other_clean.tokens.prompt
          + other_clean.tokens.completion) / 1)
+
+
+def test_changes_answer_marks_harmless_faults():
+    # An agent reading effective_duration_days never sees a negated resource_available.
+    harmless = episode("schedule-01", Mode.BASELINE_REACT, InjectionType.FACT_NEGATION, 2)
+    assert harmless.injection.fired and harmless.injection.changes_answer is False
+    effective = episode("budget-01", Mode.BASELINE_REACT, InjectionType.NUMERIC_SHIFT, 2)
+    assert effective.injection.changes_answer is True
+    assert episode("budget-01", Mode.BASELINE_REACT).injection.changes_answer is None
+
+
+@pytest.mark.parametrize("kind", [t for t in InjectionType if t is not InjectionType.NONE])
+def test_changes_answer_matches_an_agent_that_trusts_everything(kind):
+    for task_id in TASKS:
+        for step in range(1, 6):
+            rec = episode(task_id, Mode.BASELINE_REACT, kind, step)
+            if rec.injection.fired:
+                assert rec.injection.changes_answer is not rec.correct, (task_id, step)
+
+
+def test_harmless_faults_do_not_lower_survival():
+    harmless = episode("schedule-01", Mode.BASELINE_REACT, InjectionType.FACT_NEGATION, 2)
+    effective = episode("budget-01", Mode.BASELINE_REACT, InjectionType.FACT_NEGATION, 2)
+    row, = compute_metrics([harmless, effective])
+    assert row.n_fired == 2 and row.n_effective == 1
+    assert row.error_survival_rate == 1.0 and row.harmless_error_rate == 0.0
+
+
+def test_shared_survival_uses_tasks_every_mode_solved_clean():
+    base, ver = Mode.BASELINE_REACT, Mode.VERIFIED_STATE
+    shift = InjectionType.NUMERIC_SHIFT
+    records = [episode(t, m) for t in ("budget-01", "budget-02") for m in (base, ver)]
+    records[3].correct = False  # verified_state fails budget-02 even without a fault
+    pert = [episode(t, base, shift, 2) for t in ("budget-01", "budget-02")]
+    pert[1].correct = True
+    rows = compute_metrics(records + pert)
+    row = next(r for r in rows if r.inject_type is shift)
+    assert row.error_survival_rate == 0.5
+    assert row.shared_survival_rate == 1.0  # only budget-01 was solved clean by both modes
+
+
+class AlwaysAlarmed(MockAgentClient):
+    """Reports an inconsistency at every checkpoint, whatever it saw."""
+
+    def _weak_check(self):
+        self.unchecked = []
+        return False, ["something is off"], None
+
+
+def test_false_alarm_rate_exposes_an_agent_that_always_reports_a_problem():
+    def rows_for(client_cls):
+        task = TASKS["budget-01"]
+        recs = [episode("budget-01", Mode.GOAL_ANCHORING, kind, step, client=client_cls(task))
+                for kind, step in ((InjectionType.NONE, None), (InjectionType.NUMERIC_SHIFT, 2))]
+        return compute_metrics(recs)
+
+    clean, perturbed = rows_for(AlwaysAlarmed)
+    assert perturbed.detection_rate == 1.0
+    assert clean.false_alarm_rate == perturbed.false_alarm_rate == 1.0
+    assert rows_for(MockAgentClient)[0].false_alarm_rate == 0.0
+    base, = compute_metrics([episode("budget-01", Mode.BASELINE_REACT)])
+    assert base.false_alarm_rate is None
+    ver, = compute_metrics([episode("budget-01", Mode.VERIFIED_STATE)])
+    assert ver.false_alarm_rate == 0.0
+
+
+def test_undetected_fault_makes_verified_state_reject_the_correct_answer():
+    """Documented limitation: see README."""
+    task = TASKS["budget-01"]
+    verifier = StateVerifier(task)
+    for i, step in enumerate(task.gold_steps):
+        obs = dict(step.observation)
+        if i == 0:
+            obs["budget"] = round(obs["budget"] * 1.15)
+        assert verifier.check_observation(step.tool, step.args, obs).passed
+    assert verifier.check_final(task.expected_answer).error_code == "FINAL_MISMATCH"

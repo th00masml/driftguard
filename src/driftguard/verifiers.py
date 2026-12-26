@@ -60,6 +60,16 @@ def verify_final_answer(task: Task, answer: Any) -> VerificationResult:
     return _fail("WRONG_ANSWER", f"got {number}, expected {task.expected_answer}")
 
 
+def fault_changes_answer(task: Task, key: str, observation: dict[str, Any]) -> bool:
+    """Would an agent that follows the gold path and trusts every observation get a wrong
+    answer if the lookup of item `key` returned `observation` instead of the clean one?"""
+    state = FactState()
+    for step in task.gold_steps:
+        step_key = item_key(task.family, step.tool, step.args)
+        state.record(step_key, observation if step_key == key else step.observation)
+    return not verify_final_answer(task, derive_value(task.family, state)).passed
+
+
 # --------------------------------------------------------------------------- observations
 
 
