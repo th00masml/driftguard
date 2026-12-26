@@ -78,6 +78,7 @@ class InjectionRecord(BaseModel):
     field: str | None = None
     original: Any = None
     injected: Any = None
+    changes_answer: bool | None = None  # None: not fired, or logged before this field existed
     strategy: str | None = None
     reason: str | None = None
 
@@ -151,11 +152,15 @@ class MetricsRow(BaseModel):
     inject_step: int | None
     n_runs: int
     n_fired: int
+    n_effective: int
     clean_accuracy: float | None
     perturbed_accuracy: float | None
     error_survival_rate: float | None
+    shared_survival_rate: float | None
+    harmless_error_rate: float | None
     recovery_steps: float | None
     detection_rate: float | None
+    false_alarm_rate: float | None
     tokens_per_correct_task: float | None
 
 
